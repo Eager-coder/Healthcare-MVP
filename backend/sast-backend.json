@@ -1,0 +1,630 @@
+{
+    "summary": {
+        "changed": 0,
+        "unchanged": 10,
+        "matches": 0,
+        "duration": 16336541,
+        "errors": 10,
+        "warnings": 13,
+        "infos": 13,
+        "skipped": 0,
+        "suggestedFixesSkipped": 0,
+        "diagnosticsNotPrinted": 0,
+        "scannerDuration": 1331042
+    },
+    "diagnostics": [
+        {
+            "severity": "info",
+            "message": "Missing radix parameter",
+            "category": "lint/correctness/useParseIntRadix",
+            "location": {
+                "path": "src/app.js",
+                "start": {
+                    "line": 58,
+                    "column": 14
+                },
+                "end": {
+                    "line": 58,
+                    "column": 40
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "info",
+            "message": "A Node.js builtin module should be imported with the node: protocol.",
+            "category": "lint/style/useNodejsImportProtocol",
+            "location": {
+                "path": "src/config/db.js",
+                "start": {
+                    "line": 4,
+                    "column": 22
+                },
+                "end": {
+                    "line": 4,
+                    "column": 28
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "info",
+            "message": "A Node.js builtin module should be imported with the node: protocol.",
+            "category": "lint/style/useNodejsImportProtocol",
+            "location": {
+                "path": "src/config/db.js",
+                "start": {
+                    "line": 5,
+                    "column": 20
+                },
+                "end": {
+                    "line": 5,
+                    "column": 24
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "info",
+            "message": "The computed expression can be simplified without the use of a string literal.",
+            "category": "lint/complexity/useLiteralKeys",
+            "location": {
+                "path": "src/middleware/auth.js",
+                "start": {
+                    "line": 14,
+                    "column": 34
+                },
+                "end": {
+                    "line": 14,
+                    "column": 49
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "info",
+            "message": "A Node.js builtin module should be imported with the node: protocol.",
+            "category": "lint/style/useNodejsImportProtocol",
+            "location": {
+                "path": "src/routes/appointments.js",
+                "start": {
+                    "line": 4,
+                    "column": 32
+                },
+                "end": {
+                    "line": 4,
+                    "column": 40
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "info",
+            "message": "Missing radix parameter",
+            "category": "lint/correctness/useParseIntRadix",
+            "location": {
+                "path": "src/routes/appointments.js",
+                "start": {
+                    "line": 18,
+                    "column": 30
+                },
+                "end": {
+                    "line": 18,
+                    "column": 54
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "info",
+            "message": "Missing radix parameter",
+            "category": "lint/correctness/useParseIntRadix",
+            "location": {
+                "path": "src/routes/appointments.js",
+                "start": {
+                    "line": 19,
+                    "column": 43
+                },
+                "end": {
+                    "line": 19,
+                    "column": 68
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "info",
+            "message": "A Node.js builtin module should be imported with the node: protocol.",
+            "category": "lint/style/useNodejsImportProtocol",
+            "location": {
+                "path": "src/routes/patients.js",
+                "start": {
+                    "line": 4,
+                    "column": 32
+                },
+                "end": {
+                    "line": 4,
+                    "column": 40
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "info",
+            "message": "Missing radix parameter",
+            "category": "lint/correctness/useParseIntRadix",
+            "location": {
+                "path": "src/routes/patients.js",
+                "start": {
+                    "line": 19,
+                    "column": 30
+                },
+                "end": {
+                    "line": 19,
+                    "column": 54
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "info",
+            "message": "Missing radix parameter",
+            "category": "lint/correctness/useParseIntRadix",
+            "location": {
+                "path": "src/routes/patients.js",
+                "start": {
+                    "line": 20,
+                    "column": 43
+                },
+                "end": {
+                    "line": 20,
+                    "column": 68
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "info",
+            "message": "Missing radix parameter",
+            "category": "lint/correctness/useParseIntRadix",
+            "location": {
+                "path": "src/routes/reports.js",
+                "start": {
+                    "line": 53,
+                    "column": 44
+                },
+                "end": {
+                    "line": 53,
+                    "column": 69
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "info",
+            "message": "Missing radix parameter",
+            "category": "lint/correctness/useParseIntRadix",
+            "location": {
+                "path": "src/routes/reports.js",
+                "start": {
+                    "line": 52,
+                    "column": 30
+                },
+                "end": {
+                    "line": 52,
+                    "column": 54
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "info",
+            "message": "A Node.js builtin module should be imported with the node: protocol.",
+            "category": "lint/style/useNodejsImportProtocol",
+            "location": {
+                "path": "src/services/audit.js",
+                "start": {
+                    "line": 3,
+                    "column": 32
+                },
+                "end": {
+                    "line": 3,
+                    "column": 40
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "Redundant use strict directive.",
+            "category": "lint/suspicious/noRedundantUseStrict",
+            "location": {
+                "path": "src/app.js",
+                "start": {
+                    "line": 1,
+                    "column": 1
+                },
+                "end": {
+                    "line": 1,
+                    "column": 14
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "Redundant use strict directive.",
+            "category": "lint/suspicious/noRedundantUseStrict",
+            "location": {
+                "path": "src/config/db.js",
+                "start": {
+                    "line": 1,
+                    "column": 1
+                },
+                "end": {
+                    "line": 1,
+                    "column": 14
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "Redundant use strict directive.",
+            "category": "lint/suspicious/noRedundantUseStrict",
+            "location": {
+                "path": "src/middleware/auth.js",
+                "start": {
+                    "line": 1,
+                    "column": 1
+                },
+                "end": {
+                    "line": 1,
+                    "column": 14
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "Change to an optional chain.",
+            "category": "lint/complexity/useOptionalChain",
+            "location": {
+                "path": "src/middleware/auth.js",
+                "start": {
+                    "line": 15,
+                    "column": 7
+                },
+                "end": {
+                    "line": 15,
+                    "column": 55
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "Change to an optional chain.",
+            "category": "lint/complexity/useOptionalChain",
+            "location": {
+                "path": "src/middleware/auth.js",
+                "start": {
+                    "line": 28,
+                    "column": 9
+                },
+                "end": {
+                    "line": 28,
+                    "column": 33
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "Redundant use strict directive.",
+            "category": "lint/suspicious/noRedundantUseStrict",
+            "location": {
+                "path": "src/middleware/rateLimiter.js",
+                "start": {
+                    "line": 1,
+                    "column": 1
+                },
+                "end": {
+                    "line": 1,
+                    "column": 14
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "Redundant use strict directive.",
+            "category": "lint/suspicious/noRedundantUseStrict",
+            "location": {
+                "path": "src/middleware/validate.js",
+                "start": {
+                    "line": 1,
+                    "column": 1
+                },
+                "end": {
+                    "line": 1,
+                    "column": 14
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "Redundant use strict directive.",
+            "category": "lint/suspicious/noRedundantUseStrict",
+            "location": {
+                "path": "src/routes/appointments.js",
+                "start": {
+                    "line": 1,
+                    "column": 1
+                },
+                "end": {
+                    "line": 1,
+                    "column": 14
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "Redundant use strict directive.",
+            "category": "lint/suspicious/noRedundantUseStrict",
+            "location": {
+                "path": "src/routes/auth.js",
+                "start": {
+                    "line": 1,
+                    "column": 1
+                },
+                "end": {
+                    "line": 1,
+                    "column": 14
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "Redundant use strict directive.",
+            "category": "lint/suspicious/noRedundantUseStrict",
+            "location": {
+                "path": "src/routes/patients.js",
+                "start": {
+                    "line": 1,
+                    "column": 1
+                },
+                "end": {
+                    "line": 1,
+                    "column": 14
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "Redundant use strict directive.",
+            "category": "lint/suspicious/noRedundantUseStrict",
+            "location": {
+                "path": "src/routes/reports.js",
+                "start": {
+                    "line": 1,
+                    "column": 1
+                },
+                "end": {
+                    "line": 1,
+                    "column": 14
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "This parameter is unused.",
+            "category": "lint/correctness/noUnusedFunctionParameters",
+            "location": {
+                "path": "src/routes/reports.js",
+                "start": {
+                    "line": 69,
+                    "column": 23
+                },
+                "end": {
+                    "line": 69,
+                    "column": 26
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "warning",
+            "message": "Redundant use strict directive.",
+            "category": "lint/suspicious/noRedundantUseStrict",
+            "location": {
+                "path": "src/services/audit.js",
+                "start": {
+                    "line": 1,
+                    "column": 1
+                },
+                "end": {
+                    "line": 1,
+                    "column": 14
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "error",
+            "message": "Formatter would have printed the following content:",
+            "category": "format",
+            "location": {
+                "path": "src/app.js",
+                "start": {
+                    "line": 0,
+                    "column": 0
+                },
+                "end": {
+                    "line": 0,
+                    "column": 0
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "error",
+            "message": "Formatter would have printed the following content:",
+            "category": "format",
+            "location": {
+                "path": "src/config/db.js",
+                "start": {
+                    "line": 0,
+                    "column": 0
+                },
+                "end": {
+                    "line": 0,
+                    "column": 0
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "error",
+            "message": "Formatter would have printed the following content:",
+            "category": "format",
+            "location": {
+                "path": "src/middleware/auth.js",
+                "start": {
+                    "line": 0,
+                    "column": 0
+                },
+                "end": {
+                    "line": 0,
+                    "column": 0
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "error",
+            "message": "Formatter would have printed the following content:",
+            "category": "format",
+            "location": {
+                "path": "src/middleware/rateLimiter.js",
+                "start": {
+                    "line": 0,
+                    "column": 0
+                },
+                "end": {
+                    "line": 0,
+                    "column": 0
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "error",
+            "message": "Formatter would have printed the following content:",
+            "category": "format",
+            "location": {
+                "path": "src/middleware/validate.js",
+                "start": {
+                    "line": 0,
+                    "column": 0
+                },
+                "end": {
+                    "line": 0,
+                    "column": 0
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "error",
+            "message": "Formatter would have printed the following content:",
+            "category": "format",
+            "location": {
+                "path": "src/routes/appointments.js",
+                "start": {
+                    "line": 0,
+                    "column": 0
+                },
+                "end": {
+                    "line": 0,
+                    "column": 0
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "error",
+            "message": "Formatter would have printed the following content:",
+            "category": "format",
+            "location": {
+                "path": "src/routes/auth.js",
+                "start": {
+                    "line": 0,
+                    "column": 0
+                },
+                "end": {
+                    "line": 0,
+                    "column": 0
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "error",
+            "message": "Formatter would have printed the following content:",
+            "category": "format",
+            "location": {
+                "path": "src/routes/patients.js",
+                "start": {
+                    "line": 0,
+                    "column": 0
+                },
+                "end": {
+                    "line": 0,
+                    "column": 0
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "error",
+            "message": "Formatter would have printed the following content:",
+            "category": "format",
+            "location": {
+                "path": "src/routes/reports.js",
+                "start": {
+                    "line": 0,
+                    "column": 0
+                },
+                "end": {
+                    "line": 0,
+                    "column": 0
+                }
+            },
+            "advices": []
+        },
+        {
+            "severity": "error",
+            "message": "Formatter would have printed the following content:",
+            "category": "format",
+            "location": {
+                "path": "src/services/audit.js",
+                "start": {
+                    "line": 0,
+                    "column": 0
+                },
+                "end": {
+                    "line": 0,
+                    "column": 0
+                }
+            },
+            "advices": []
+        }
+    ],
+    "command": "check"
+}
