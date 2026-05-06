@@ -6,6 +6,48 @@ const { verifyToken, requireRole } = require('../middleware/auth');
 const { logAction }                = require('../services/audit');
 
 const router = express.Router();
+
+const AUDIT_EXPOSED_KEYS = new Set(['password', 'password_hash', 'token', 'secret', 'key', 'iin', 'phone']);
+
+function redactObject(value, depth = 0) {
+  if (depth > 4) return '[TRUNCATED_DEPTH]';
+  if (Array.isArray(value)) return value.map((v) => redactObject(v, depth + 1));
+  if (!value || typeof value !== 'object') return value;
+
+  const out = {};
+  for (const [k, v] of Object.entries(value)) {
+    const lower = k.toLowerCase();
+    out[k] = AUDIT_EXPOSED_KEYS.has(lower) || [...AUDIT_EXPOSED_KEYS].some((x) => lower.includes(x))
+      ? '[REDACTED]'
+      : redactObject(v, depth + 1);
+  }
+  return out;
+}
+
+function normalizeAuditDetails(raw) {
+  if (!raw) return null;
+  if (typeof raw === 'string') {
+    // Avoid log-bomb and parser abuse via massive payloads.
+    if (raw.length > 5000) return '[TRUNCATED]';
+    try {
+      const parsed = JSON.parse(raw);
+      return redactObject(parsed);
+    } catch {
+      return '[UNPARSABLE_DETAILS]';
+    }
+  }
+  return redactObject(raw);
+}
+
+function maskIp(ip) {
+  if (!ip) return null;
+  if (ip.includes('.')) {
+    const parts = ip.split('.');
+    return `${parts[0]}.${parts[1]}.x.x`;
+  }
+  return ip.replace(/:[0-9a-f]{1,4}$/i, ':xxxx');
+}
+
 // All report routes require authentication + admin role
 router.use(verifyToken, requireRole('admin'));
 
@@ -37,7 +79,7 @@ router.get('/summary', (req, res) => {
 
   logAction({
     userId:   req.user.id,
-    username: req.user.username,
+    actorEmail: req.user.email,
     action:   'VIEW_REPORT_SUMMARY',
     entity:   'report',
     entityId: 'summary',
@@ -54,7 +96,7 @@ router.get('/audit', (req, res) => {
   const offset = (page - 1) * limit;
 
   const logs = db.prepare(`
-    SELECT id, username, action, entity, entity_id, ip, details, created_at
+    SELECT id, actor_email, action, entity, entity_id, ip, details, created_at
     FROM   audit_log
     ORDER  BY created_at DESC
     LIMIT  ? OFFSET ?
@@ -62,14 +104,22 @@ router.get('/audit', (req, res) => {
 
   const total = db.prepare('SELECT COUNT(*) as count FROM audit_log').get().count;
 
-  res.json({ logs, total, page, limit });
+  // UNSAFE (before):
+  // res.json({ logs, total, page, limit });
+  // FIXED: sanitize details and mask source IP in admin report payload.
+  const safeLogs = logs.map((entry) => ({
+    ...entry,
+    ip: maskIp(entry.ip),
+    details: normalizeAuditDetails(entry.details),
+  }));
+
+  res.json({ logs: safeLogs, total, page, limit });
 });
 
 // ── GET /api/reports/users ──────────────────────────────────────────────────
 router.get('/users', (req, res) => {
-  // Never return password_hash
   const users = db.prepare(`
-    SELECT id, username, full_name, role, is_active, created_at
+    SELECT id, email, full_name, role, is_active, created_at
     FROM   users
     ORDER  BY created_at DESC
   `).all();

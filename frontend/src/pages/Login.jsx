@@ -1,164 +1,225 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const EyeIcon = ({ open }) => (
-  <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    {open
-      ? <><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>
-      : <><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></>
-    }
-  </svg>
-);
-
 export default function Login() {
-  const { login } = useAuth();
-  const navigate   = useNavigate();
+  const { requestCode, loginWithCode, finishSignup } = useAuth();
+  const navigate = useNavigate();
 
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPwd,  setShowPwd]  = useState(false);
-  const [loading,  setLoading]  = useState(false);
-  const [error,    setError]    = useState('');
+  const [step, setStep] = useState('email');
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [registrationToken, setRegistrationToken] = useState('');
+  const [cooldownSec, setCooldownSec] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  useEffect(() => {
+    if (cooldownSec <= 0) return undefined;
+
+    const timer = window.setInterval(() => {
+      setCooldownSec((current) => {
+        if (current <= 1) {
+          window.clearInterval(timer);
+          return 0;
+        }
+        return current - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [cooldownSec]);
+
+  async function sendCodeRequest() {
     setError('');
+    setInfo('');
     setLoading(true);
+
     try {
-      await login(username.trim(), password);
-      navigate('/', { replace: true });
+      const payload = await requestCode(email.trim().toLowerCase());
+      setInfo(payload.message || 'Код отправлен на почту.');
+      setCooldownSec(payload.resendInSec || 60);
+      setStep('code');
     } catch (err) {
-      setError(err.response?.data?.error || 'Ошибка входа. Проверьте учётные данные.');
+      setError(err.response?.data?.error || 'Не удалось отправить код.');
     } finally {
       setLoading(false);
     }
   }
 
-  const demoUsers = [
-    { login: 'admin',           pwd: 'Admin@123',     role: 'Администратор', color: '#7C3AED' },
-    { login: 'doctor_seitkali', pwd: 'Doctor@123',    role: 'Врач',          color: '#2563EB' },
-    { login: 'doctor_bekova',   pwd: 'Doctor@123',    role: 'Врач',          color: '#2563EB' },
-    { login: 'registrar',       pwd: 'Registrar@123', role: 'Регистратор',   color: '#059669' },
-  ];
+  async function handleSendCode(e) {
+    e.preventDefault();
+    await sendCodeRequest();
+  }
+
+  async function handleVerifyCode(e) {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    setLoading(true);
+
+    try {
+      const result = await loginWithCode(email.trim().toLowerCase(), code.trim());
+
+      if (result?.requires_profile) {
+        setRegistrationToken(result.registration_token || '');
+        setStep('profile');
+        setInfo('Подтвердите профиль для завершения регистрации.');
+      } else {
+        navigate('/', { replace: true });
+      }
+    } catch (err) {
+      setError(err.response?.data?.error || 'Неверный или просроченный код.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCompleteSignup(e) {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    setLoading(true);
+
+    try {
+      await finishSignup(registrationToken, fullName.trim());
+      navigate('/', { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.error || 'Не удалось завершить регистрацию.');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="login-page">
-      {/* Left panel */}
       <div className="login-left">
         <div className="login-brand">
           <div className="login-brand-icon">
             <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth={2.5}>
-              <path d="M12 5v14M5 12h14"/>
+              <path d="M12 5v14M5 12h14" />
             </svg>
           </div>
           <h1>МедИС</h1>
-          <p>Медицинская Информационная Система</p>
-        </div>
-
-        {/* Demo credentials */}
-        <div style={{ marginTop: 40, position: 'relative', zIndex: 1 }}>
-          <div style={{ color: 'rgba(148,163,184,.6)', fontSize: '.7rem', fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase', marginBottom: 12 }}>
-            Тестовые пользователи
-          </div>
-          {demoUsers.map((u) => (
-            <button
-              key={u.login}
-              onClick={() => { setUsername(u.login); setPassword(u.pwd); }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 10, width: '100%',
-                background: 'rgba(255,255,255,.05)', border: '1px solid rgba(255,255,255,.08)',
-                borderRadius: 8, padding: '8px 12px', cursor: 'pointer',
-                color: '#CBD5E1', fontSize: '.8rem', marginBottom: 6, textAlign: 'left',
-                fontFamily: 'inherit', transition: 'all .15s',
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,.1)'}
-              onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255,255,255,.05)'}
-            >
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: u.color, flexShrink: 0 }} />
-              <strong style={{ color: '#fff', minWidth: 120 }}>{u.login}</strong>
-              <span style={{ opacity: .6 }}>{u.role}</span>
-            </button>
-          ))}
+          <p>Вход по email и коду подтверждения</p>
         </div>
       </div>
 
-      {/* Right panel */}
       <div className="login-right">
         <div className="login-form-wrap">
-          <h2>Добро пожаловать</h2>
-          <p className="subtitle">Войдите в систему для продолжения</p>
+          <h2>Вход в систему</h2>
+          <p className="subtitle">Код действует 10 минут, токен доступа 1 час</p>
 
           {error && (
             <div className="alert alert-error">
-              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} style={{ flexShrink: 0 }}>
-                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-              </svg>
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} autoComplete="off">
-            <div className="form-group">
-              <label className="form-label" htmlFor="username">Логин</label>
-              <input
-                id="username"
-                type="text"
-                className="form-control"
-                placeholder="Введите логин"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                autoFocus
-                maxLength={50}
-                autoComplete="username"
-              />
+          {info && (
+            <div className="alert alert-info">
+              {info}
             </div>
+          )}
 
-            <div className="form-group">
-              <label className="form-label" htmlFor="password">Пароль</label>
-              <div style={{ position: 'relative' }}>
+          {step === 'email' && (
+            <form onSubmit={handleSendCode} autoComplete="off">
+              <div className="form-group">
+                <label className="form-label" htmlFor="email">Email</label>
                 <input
-                  id="password"
-                  type={showPwd ? 'text' : 'password'}
+                  id="email"
+                  type="email"
                   className="form-control"
-                  placeholder="Введите пароль"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="name@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
-                  maxLength={100}
-                  autoComplete="current-password"
-                  style={{ paddingRight: 44 }}
+                  autoFocus
+                  maxLength={254}
+                  autoComplete="email"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPwd((v) => !v)}
-                  style={{
-                    position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
-                    background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer',
-                  }}
-                  aria-label={showPwd ? 'Скрыть пароль' : 'Показать пароль'}
-                >
-                  <EyeIcon open={showPwd} />
-                </button>
               </div>
-            </div>
 
-            <button
-              id="login-submit"
-              type="submit"
-              className="btn btn-primary w-full"
-              style={{ marginTop: 8, padding: '12px', fontSize: '.95rem', justifyContent: 'center' }}
-              disabled={loading}
-            >
-              {loading ? 'Вход...' : 'Войти в систему'}
-            </button>
-          </form>
+              <button
+                type="submit"
+                className="btn btn-primary w-full"
+                style={{ marginTop: 8, padding: '12px', fontSize: '.95rem', justifyContent: 'center' }}
+                disabled={loading || cooldownSec > 0}
+              >
+                {loading ? 'Отправка...' : cooldownSec > 0 ? `Повтор через ${cooldownSec} сек` : 'Отправить код'}
+              </button>
+            </form>
+          )}
 
-          <p style={{ marginTop: 24, fontSize: '.75rem', color: 'var(--text-light)', textAlign: 'center', lineHeight: 1.6 }}>
-            Система защищена шифрованием TLS.<br />
-            Все действия записываются в журнал аудита.
-          </p>
+          {step === 'code' && (
+            <form onSubmit={handleVerifyCode} autoComplete="off">
+              <div className="form-group">
+                <label className="form-label" htmlFor="code">Код подтверждения</label>
+                <input
+                  id="code"
+                  type="text"
+                  className="form-control"
+                  placeholder="6 цифр"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  required
+                  autoFocus
+                  inputMode="numeric"
+                  maxLength={6}
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="btn btn-primary w-full"
+                style={{ marginTop: 8, padding: '12px', fontSize: '.95rem', justifyContent: 'center' }}
+                disabled={loading || code.length !== 6}
+              >
+                {loading ? 'Проверка...' : 'Подтвердить код'}
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-secondary w-full"
+                style={{ marginTop: 10, justifyContent: 'center' }}
+                onClick={sendCodeRequest}
+                disabled={loading || cooldownSec > 0}
+              >
+                {cooldownSec > 0 ? `Отправить снова через ${cooldownSec} сек` : 'Отправить код повторно'}
+              </button>
+            </form>
+          )}
+
+          {step === 'profile' && (
+            <form onSubmit={handleCompleteSignup} autoComplete="off">
+              <div className="form-group">
+                <label className="form-label" htmlFor="full_name">ФИО</label>
+                <input
+                  id="full_name"
+                  type="text"
+                  className="form-control"
+                  placeholder="Введите полное имя"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                  autoFocus
+                  minLength={2}
+                  maxLength={200}
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="btn btn-primary w-full"
+                style={{ marginTop: 8, padding: '12px', fontSize: '.95rem', justifyContent: 'center' }}
+                disabled={loading || fullName.trim().length < 2}
+              >
+                {loading ? 'Сохранение...' : 'Завершить регистрацию'}
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </div>

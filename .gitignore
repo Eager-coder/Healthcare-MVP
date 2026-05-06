@@ -1,2 +1,40 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*.local
+
+# Build outputs
+dist/
+build/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Coverage reports
+coverage/
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
+
+# Large datasets or generated files (if any)
+# If you have large generated files, add them here
+# e.g., large_dataset.csv
+
+# Test reports
+report.json
+
+# Optional: comment out if you need to track these
 *.pdf
 *.docx

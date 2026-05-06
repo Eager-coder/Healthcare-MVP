@@ -8,7 +8,7 @@ const JWT_ISSUER = 'healthcare-mvp';
 
 /**
  * verifyToken — parses and validates Bearer JWT.
- * Attaches req.user = { id, username, role } on success.
+ * Attaches req.user = { id, email, role } on success.
  */
 function verifyToken(req, res, next) {
   const authHeader = req.headers['authorization'];
@@ -21,14 +21,14 @@ function verifyToken(req, res, next) {
     const decoded = jwt.verify(token, JWT_SECRET, { issuer: JWT_ISSUER });
 
     const user = db
-      .prepare('SELECT id, username, role, is_active FROM users WHERE id = ?')
+      .prepare('SELECT id, email, role, is_active FROM users WHERE id = ?')
       .get(decoded.sub);
 
     if (!user || !user.is_active) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    req.user = { id: user.id, username: user.username, role: user.role };
+    req.user = { id: user.id, email: user.email, role: user.role };
     next();
   } catch {
     // Never leak JWT error details to the client

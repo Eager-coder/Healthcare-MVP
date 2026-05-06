@@ -25,7 +25,7 @@ function sanitizeForLog(obj) {
 }
 
 const insertLog = db.prepare(`
-  INSERT INTO audit_log (id, user_id, username, action, entity, entity_id, ip, details)
+  INSERT INTO audit_log (id, user_id, actor_email, action, entity, entity_id, ip, details)
   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 `);
 
@@ -33,20 +33,20 @@ const insertLog = db.prepare(`
  * Write a critical action to the audit log.
  * @param {object} opts
  * @param {string} [opts.userId]
- * @param {string} [opts.username]
+ * @param {string} [opts.actorEmail]
  * @param {string}  opts.action   - e.g. 'LOGIN_SUCCESS', 'VIEW_PATIENT_CARD'
  * @param {string} [opts.entity]  - e.g. 'patient', 'appointment'
  * @param {string} [opts.entityId]
  * @param {string} [opts.ip]
  * @param {object} [opts.details] - additional context (will be sanitized)
  */
-function logAction({ userId, username, action, entity, entityId, ip, details } = {}) {
+function logAction({ userId, actorEmail, action, entity, entityId, ip, details } = {}) {
   try {
     const safeDetails = details ? JSON.stringify(sanitizeForLog(details)) : null;
     insertLog.run(
       randomUUID(),
       userId   || null,
-      username || null,
+      actorEmail || null,
       action,
       entity   || null,
       entityId || null,

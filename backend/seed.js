@@ -3,16 +3,9 @@
 /**
  * seed.js — Populates the database with test data.
  * Run: node seed.js
- *
- * Test credentials:
- *   admin        / Admin@123
- *   doctor_seitkali / Doctor@123
- *   doctor_bekova   / Doctor@123
- *   registrar    / Registrar@123
  */
 
 require('dotenv').config();
-const bcrypt = require('bcryptjs');
 const { randomUUID } = require('crypto');
 const db = require('./src/config/db');
 
@@ -29,27 +22,20 @@ async function seed() {
   `);
 
   // ── Users ──────────────────────────────────────────────────────────────────
-  const COST = 12;
-  const [adminHash, doctorHash, registrarHash] = await Promise.all([
-    bcrypt.hash('Admin@123',     COST),
-    bcrypt.hash('Doctor@123',    COST),
-    bcrypt.hash('Registrar@123', COST),
-  ]);
-
   const adminId      = randomUUID();
   const doctorId1    = randomUUID();
   const doctorId2    = randomUUID();
   const registrarId  = randomUUID();
 
   const insertUser = db.prepare(`
-    INSERT INTO users (id, username, password_hash, full_name, role)
-    VALUES (?, ?, ?, ?, ?)
+    INSERT INTO users (id, email, full_name, role)
+    VALUES (?, ?, ?, ?)
   `);
 
-  insertUser.run(adminId,     'admin',           adminHash,      'Администратор Системы',        'admin');
-  insertUser.run(doctorId1,   'doctor_seitkali', doctorHash,     'Сейткали Берік Ержанович',     'doctor');
-  insertUser.run(doctorId2,   'doctor_bekova',   doctorHash,     'Бекова Жанна Маратовна',       'doctor');
-  insertUser.run(registrarId, 'registrar',       registrarHash,  'Ахметова Айгүл Серікқызы',     'registrar');
+  insertUser.run(adminId,     'admin@medis.local',     'Администратор Системы',    'admin');
+  insertUser.run(doctorId1,   'seitkali@medis.local',  'Сейткали Берік Ержанович', 'doctor');
+  insertUser.run(doctorId2,   'bekova@medis.local',    'Бекова Жанна Маратовна',   'doctor');
+  insertUser.run(registrarId, 'registrar@medis.local', 'Ахметова Айгүл Серікқызы', 'registrar');
 
   // ── Patients ───────────────────────────────────────────────────────────────
   const patientId1 = randomUUID();
@@ -91,22 +77,22 @@ async function seed() {
 
   // ── Audit log entries ──────────────────────────────────────────────────────
   const insertLog = db.prepare(`
-    INSERT INTO audit_log (id, user_id, username, action, entity, entity_id, ip, created_at)
+    INSERT INTO audit_log (id, user_id, actor_email, action, entity, entity_id, ip, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now', ?))
   `);
 
-  insertLog.run(randomUUID(), registrarId, 'registrar',       'CREATE_PATIENT',     'patient',     patientId1, '127.0.0.1', '-5 minutes');
-  insertLog.run(randomUUID(), registrarId, 'registrar',       'CREATE_PATIENT',     'patient',     patientId2, '127.0.0.1', '-4 minutes');
-  insertLog.run(randomUUID(), doctorId1,   'doctor_seitkali', 'LOGIN_SUCCESS',       null,          null,       '127.0.0.1', '-3 minutes');
-  insertLog.run(randomUUID(), doctorId1,   'doctor_seitkali', 'VIEW_PATIENT_CARD',   'patient',     patientId1, '127.0.0.1', '-2 minutes');
-  insertLog.run(randomUUID(), doctorId1,   'doctor_seitkali', 'CREATE_APPOINTMENT',  'appointment', apptId1,    '127.0.0.1', '-1 minutes');
+  insertLog.run(randomUUID(), registrarId, 'registrar@medis.local', 'CREATE_PATIENT',    'patient',     patientId1, '127.0.0.1', '-5 minutes');
+  insertLog.run(randomUUID(), registrarId, 'registrar@medis.local', 'CREATE_PATIENT',    'patient',     patientId2, '127.0.0.1', '-4 minutes');
+  insertLog.run(randomUUID(), doctorId1,   'seitkali@medis.local',  'AUTH_CODE_VERIFIED','auth',        null,       '127.0.0.1', '-3 minutes');
+  insertLog.run(randomUUID(), doctorId1,   'seitkali@medis.local',  'VIEW_PATIENT_CARD', 'patient',     patientId1, '127.0.0.1', '-2 minutes');
+  insertLog.run(randomUUID(), doctorId1,   'seitkali@medis.local',  'CREATE_APPOINTMENT','appointment', apptId1,    '127.0.0.1', '-1 minutes');
 
   console.log('\n✅ Database seeded successfully!\n');
-  console.log('Test credentials:');
-  console.log('  admin           / Admin@123');
-  console.log('  doctor_seitkali / Doctor@123');
-  console.log('  doctor_bekova   / Doctor@123');
-  console.log('  registrar       / Registrar@123');
+  console.log('Seeded users (email login):');
+  console.log('  admin@medis.local');
+  console.log('  seitkali@medis.local');
+  console.log('  bekova@medis.local');
+  console.log('  registrar@medis.local');
 }
 
 seed().catch((err) => {

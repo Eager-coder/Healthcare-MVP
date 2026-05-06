@@ -13,18 +13,42 @@ function getUserFromStorage() {
 }
 
 export function AuthProvider({ children }) {
-  const [user,  setUser]  = useState(getUserFromStorage);
+  const [user, setUser] = useState(getUserFromStorage);
   const [token, setToken] = useState(() => sessionStorage.getItem('hc_token') || null);
 
-  const login = useCallback(async (username, password) => {
-    const res = await api.post('/auth/login', { username, password });
-    const { token: t, user: u } = res.data;
+  const persistSession = useCallback((payload) => {
+    const { token: t, user: u } = payload;
     sessionStorage.setItem('hc_token', t);
-    sessionStorage.setItem('hc_user',  JSON.stringify(u));
+    sessionStorage.setItem('hc_user', JSON.stringify(u));
     setToken(t);
     setUser(u);
     return u;
   }, []);
+
+  const requestCode = useCallback(async (email) => {
+    const res = await api.post('/auth/request-code', { email });
+    return res.data;
+  }, []);
+
+  const loginWithCode = useCallback(async (email, code) => {
+    const res = await api.post('/auth/verify-code', { email, code });
+    const payload = res.data;
+
+    if (payload?.requires_profile) {
+      return payload;
+    }
+
+    return persistSession(payload);
+  }, [persistSession]);
+
+  const finishSignup = useCallback(async (registrationToken, fullName) => {
+    const res = await api.post('/auth/complete-signup', {
+      registration_token: registrationToken,
+      full_name: fullName,
+    });
+
+    return persistSession(res.data);
+  }, [persistSession]);
 
   const logout = useCallback(async () => {
     try { await api.post('/auth/logout'); } catch {}
@@ -37,7 +61,15 @@ export function AuthProvider({ children }) {
   const isAuthenticated = !!token && !!user;
 
   return (
-    <AuthContext.Provider value={{ user, token, isAuthenticated, login, logout }}>
+    <AuthContext.Provider value={{
+      user,
+      token,
+      isAuthenticated,
+      requestCode,
+      loginWithCode,
+      finishSignup,
+      logout,
+    }}>
       {children}
     </AuthContext.Provider>
   );

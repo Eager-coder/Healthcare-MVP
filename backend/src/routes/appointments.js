@@ -83,7 +83,7 @@ router.get('/:id', requireRole('admin', 'doctor'), (req, res) => {
 
   logAction({
     userId:   req.user.id,
-    username: req.user.username,
+    actorEmail: req.user.email,
     action:   'VIEW_APPOINTMENT',
     entity:   'appointment',
     entityId: id,
@@ -118,7 +118,7 @@ router.post('/', requireRole('admin', 'doctor'), validate(schemas.createAppointm
 
   logAction({
     userId:   req.user.id,
-    username: req.user.username,
+    actorEmail: req.user.email,
     action:   'CREATE_APPOINTMENT',
     entity:   'appointment',
     entityId: id,
@@ -153,7 +153,7 @@ router.patch('/:id', requireRole('admin', 'doctor'), validate(schemas.updateAppo
 
   logAction({
     userId:   req.user.id,
-    username: req.user.username,
+    actorEmail: req.user.email,
     action:   'UPDATE_APPOINTMENT',
     entity:   'appointment',
     entityId: id,
@@ -186,7 +186,7 @@ router.post('/:id/prescriptions', requireRole('admin', 'doctor'), validate(schem
 
   logAction({
     userId:   req.user.id,
-    username: req.user.username,
+    actorEmail: req.user.email,
     action:   'CREATE_PRESCRIPTION',
     entity:   'prescription',
     entityId: prescId,

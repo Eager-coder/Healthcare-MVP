@@ -76,7 +76,7 @@ router.get('/:id', requireRole('admin', 'registrar', 'doctor'), (req, res) => {
 
   logAction({
     userId:   req.user.id,
-    username: req.user.username,
+    actorEmail: req.user.email,
     action:   'VIEW_PATIENT_CARD',
     entity:   'patient',
     entityId: id,
@@ -104,7 +104,7 @@ router.post('/', requireRole('admin', 'registrar'), validate(schemas.createPatie
 
   logAction({
     userId:   req.user.id,
-    username: req.user.username,
+    actorEmail: req.user.email,
     action:   'CREATE_PATIENT',
     entity:   'patient',
     entityId: id,
@@ -114,6 +114,53 @@ router.post('/', requireRole('admin', 'registrar'), validate(schemas.createPatie
   });
 
   res.status(201).json({ id, message: 'Patient registered successfully' });
+});
+
+// ── DELETE /api/patients/:id ────────────────────────────────────────────────
+
+// UNSAFE (before):
+// Missing object-level authorization — any authenticated user (even a doctor
+// with read-only intent) could delete any patient record. No ownership or
+// role check, no audit trail for destructive operations.
+//
+// router.delete('/:id', (req, res) => {
+//   const { id } = req.params;
+//   db.prepare('DELETE FROM patients WHERE id = ?').run(id);
+//   res.json({ message: 'Patient deleted' });
+// });
+
+// FIXED: strict role check (admin only) + UUID validation + existence check
+// + cascade safety + full audit logging for destructive operations.
+router.delete('/:id', requireRole('admin'), (req, res) => {
+  const { id } = req.params;
+  if (!isValidUUID(id)) return res.status(400).json({ error: 'Invalid patient ID format' });
+
+  const patient = db.prepare('SELECT id, full_name FROM patients WHERE id = ?').get(id);
+  if (!patient) return res.status(404).json({ error: 'Patient not found' });
+
+  // Check for linked appointments before deletion
+  const linkedAppts = db.prepare(
+    'SELECT COUNT(*) as count FROM appointments WHERE patient_id = ?'
+  ).get(id);
+  if (linkedAppts.count > 0) {
+    return res.status(409).json({
+      error: 'Cannot delete patient with existing appointments. Cancel or remove appointments first.',
+    });
+  }
+
+  db.prepare('DELETE FROM patients WHERE id = ?').run(id);
+
+  logAction({
+    userId:     req.user.id,
+    actorEmail: req.user.email,
+    action:     'DELETE_PATIENT',
+    entity:     'patient',
+    entityId:   id,
+    ip:         req.ip,
+    details:    { deleted_name: patient.full_name },
+  });
+
+  res.json({ message: 'Patient deleted successfully' });
 });
 
 module.exports = router;

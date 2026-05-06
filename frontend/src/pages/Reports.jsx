@@ -33,6 +33,34 @@ export default function Reports() {
   const [users,   setUsers]   = useState([]);
   const [tab,     setTab]     = useState('summary');
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState('');
+  const [exportError, setExportError] = useState('');
+
+  const exportItems = [
+    { filename: 'patients.csv', label: 'Пациенты (CSV)' },
+    { filename: 'appointments.csv', label: 'Приёмы (CSV)' },
+    { filename: 'summary.json', label: 'Сводка (JSON)' },
+  ];
+
+  async function downloadExport(filename) {
+    setExportError('');
+    setExporting(filename);
+    try {
+      const res = await api.get(`/exports/${filename}`, { responseType: 'blob' });
+      const objectUrl = window.URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(objectUrl);
+    } catch (err) {
+      setExportError(err.response?.data?.error || 'Не удалось скачать файл');
+    } finally {
+      setExporting('');
+    }
+  }
 
   useEffect(() => {
     async function load() {
@@ -91,6 +119,27 @@ export default function Reports() {
       {/* Summary tab */}
       {tab === 'summary' && summary && (
         <>
+          <div className="card" style={{ marginBottom: 16 }}>
+            <div className="card-header"><h3>Экспорт данных</h3></div>
+            <div className="card-body" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+              {exportItems.map((item) => (
+                <button
+                  key={item.filename}
+                  className="btn btn-secondary"
+                  onClick={() => downloadExport(item.filename)}
+                  disabled={Boolean(exporting)}
+                >
+                  {exporting === item.filename ? 'Скачивание...' : `Скачать ${item.label}`}
+                </button>
+              ))}
+            </div>
+            {exportError && (
+              <div style={{ color: '#b91c1c', fontSize: '.85rem', padding: '0 20px 16px' }}>
+                {exportError}
+              </div>
+            )}
+          </div>
+
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px,1fr))', gap: 12, marginBottom: 20 }}>
             <StatBadge value={summary.total_patients}      label="Всего пациентов"    color="#2563EB" />
             <StatBadge value={summary.total_appointments}  label="Всего приёмов"      color="#059669" />
@@ -196,7 +245,7 @@ export default function Reports() {
                     <td style={{ whiteSpace: 'nowrap', fontSize: '.78rem', color: 'var(--text-muted)' }}>
                       {new Date(log.created_at).toLocaleString('ru-RU')}
                     </td>
-                    <td style={{ fontWeight: 500, fontSize: '.85rem' }}>{log.username || '—'}</td>
+                    <td style={{ fontWeight: 500, fontSize: '.85rem' }}>{log.actor_email || '—'}</td>
                     <td>
                       <code className={ACTION_CLASS[log.action] || ''} style={{ fontSize: '.78rem', background: 'var(--surface-2)', padding: '2px 6px', borderRadius: 4 }}>
                         {log.action}
@@ -224,13 +273,13 @@ export default function Reports() {
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>ФИО</th><th>Логин</th><th>Роль</th><th>Статус</th><th>Создан</th></tr>
+                <tr><th>ФИО</th><th>Email</th><th>Роль</th><th>Статус</th><th>Создан</th></tr>
               </thead>
               <tbody>
                 {users.map(u => (
                   <tr key={u.id}>
                     <td style={{ fontWeight: 500 }}>{u.full_name}</td>
-                    <td style={{ fontFamily: 'monospace', fontSize: '.85rem', color: 'var(--text-muted)' }}>{u.username}</td>
+                    <td style={{ fontFamily: 'monospace', fontSize: '.85rem', color: 'var(--text-muted)' }}>{u.email}</td>
                     <td><span className={`badge ${ROLE_CLS[u.role]}`}>{ROLE_LABEL[u.role]}</span></td>
                     <td>
                       <span className={`badge ${u.is_active ? 'badge-green' : 'badge-red'}`}>

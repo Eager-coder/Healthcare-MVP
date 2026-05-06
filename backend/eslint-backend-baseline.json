@@ -1,0 +1,163 @@
+[
+    {
+        "filePath": "/Users/sultan/Dev/study/code-vulnerability/assignment-3/backend/src/app.js",
+        "messages": [],
+        "suppressedMessages": [],
+        "errorCount": 0,
+        "fatalErrorCount": 0,
+        "warningCount": 0,
+        "fixableErrorCount": 0,
+        "fixableWarningCount": 0,
+        "usedDeprecatedRules": []
+    },
+    {
+        "filePath": "/Users/sultan/Dev/study/code-vulnerability/assignment-3/backend/src/config/db.js",
+        "messages": [
+            {
+                "ruleId": "security/detect-non-literal-fs-filename",
+                "severity": 1,
+                "message": "Found existsSync from package \"fs\" with non literal argument at index 0",
+                "line": 11,
+                "column": 6,
+                "endLine": 11,
+                "endColumn": 29
+            },
+            {
+                "ruleId": "security/detect-non-literal-fs-filename",
+                "severity": 1,
+                "message": "Found mkdirSync from package \"fs\" with non literal argument at index 0",
+                "line": 12,
+                "column": 3,
+                "endLine": 12,
+                "endColumn": 46
+            }
+        ],
+        "suppressedMessages": [],
+        "errorCount": 0,
+        "fatalErrorCount": 0,
+        "warningCount": 2,
+        "fixableErrorCount": 0,
+        "fixableWarningCount": 0,
+        "source": "'use strict';\n\nconst Database = require('better-sqlite3');\nconst path = require('path');\nconst fs = require('fs');\n\nconst DATA_DIR = path.join(__dirname, '../../data');\nconst DB_PATH = path.join(DATA_DIR, 'healthcare.db');\n\n// Ensure data directory exists (never expose this path via API)\nif (!fs.existsSync(DATA_DIR)) {\n  fs.mkdirSync(DATA_DIR, { recursive: true });\n}\n\nconst db = new Database(DB_PATH);\n\n// Security: Enable WAL mode and enforce foreign keys\ndb.pragma('journal_mode = WAL');\ndb.pragma('foreign_keys = ON');\n\nfunction hasLegacyAuthSchema() {\n  const cols = db.prepare(\"PRAGMA table_info('users')\").all();\n  if (!cols.length) return false;\n  const names = cols.map((c) => c.name);\n  return names.includes('username') || names.includes('password_hash') || !names.includes('email');\n}\n\nif (hasLegacyAuthSchema()) {\n  // Local environment hard cutover: rebuild auth-related schema from scratch.\n  db.exec(`\n    PRAGMA foreign_keys = OFF;\n    DROP TABLE IF EXISTS audit_log;\n    DROP TABLE IF EXISTS verification_codes;\n    DROP TABLE IF EXISTS prescriptions;\n    DROP TABLE IF EXISTS appointments;\n    DROP TABLE IF EXISTS patients;\n    DROP TABLE IF EXISTS users;\n    PRAGMA foreign_keys = ON;\n  `);\n}\n\n\ndb.exec(`\n  CREATE TABLE IF NOT EXISTS users (\n    id          TEXT PRIMARY KEY,\n    email       TEXT UNIQUE NOT NULL,\n    full_name   TEXT NOT NULL,\n    role        TEXT NOT NULL CHECK(role IN ('admin','doctor','registrar')),\n    is_active   INTEGER NOT NULL DEFAULT 1,\n    created_at  TEXT NOT NULL DEFAULT (datetime('now'))\n  );\n\n  CREATE TABLE IF NOT EXISTS verification_codes (\n    id           TEXT PRIMARY KEY,\n    email        TEXT NOT NULL,\n    code_hash    TEXT NOT NULL,\n    expires_at   TEXT NOT NULL,\n    used_at      TEXT,\n    created_at   TEXT NOT NULL DEFAULT (datetime('now'))\n  );\n\n  CREATE TABLE IF NOT EXISTS patients (\n    id          TEXT PRIMARY KEY,\n    full_name   TEXT NOT NULL,\n    birth_date  TEXT NOT NULL,\n    iin         TEXT UNIQUE NOT NULL,\n    phone       TEXT,\n    address     TEXT,\n    blood_type  TEXT CHECK(blood_type IN ('A+','A-','B+','B-','AB+','AB-','O+','O-')),\n    created_by  TEXT NOT NULL REFERENCES users(id),\n    created_at  TEXT NOT NULL DEFAULT (datetime('now'))\n  );\n\n  CREATE TABLE IF NOT EXISTS appointments (\n    id          TEXT PRIMARY KEY,\n    patient_id  TEXT NOT NULL REFERENCES patients(id),\n    doctor_id   TEXT NOT NULL REFERENCES users(id),\n    visit_date  TEXT NOT NULL,\n    complaint   TEXT NOT NULL,\n    diagnosis   TEXT,\n    status      TEXT NOT NULL DEFAULT 'scheduled'\n                  CHECK(status IN ('scheduled','in_progress','completed','cancelled')),\n    notes       TEXT,\n    created_at  TEXT NOT NULL DEFAULT (datetime('now'))\n  );\n\n  CREATE TABLE IF NOT EXISTS prescriptions (\n    id              TEXT PRIMARY KEY,\n    appointment_id  TEXT NOT NULL REFERENCES appointments(id),\n    doctor_id       TEXT NOT NULL REFERENCES users(id),\n    medication      TEXT NOT NULL,\n    dosage          TEXT NOT NULL,\n    duration_days   INTEGER NOT NULL CHECK(duration_days BETWEEN 1 AND 365),\n    instructions    TEXT,\n    created_at      TEXT NOT NULL DEFAULT (datetime('now'))\n  );\n\n  CREATE TABLE IF NOT EXISTS audit_log (\n    id          TEXT PRIMARY KEY,\n    user_id     TEXT,\n    actor_email TEXT,\n    action      TEXT NOT NULL,\n    entity      TEXT,\n    entity_id   TEXT,\n    ip          TEXT,\n    details     TEXT,\n    created_at  TEXT NOT NULL DEFAULT (datetime('now'))\n  );\n\n  CREATE INDEX IF NOT EXISTS idx_appointments_patient ON appointments(patient_id);\n  CREATE INDEX IF NOT EXISTS idx_appointments_doctor  ON appointments(doctor_id);\n  CREATE INDEX IF NOT EXISTS idx_prescriptions_appt   ON prescriptions(appointment_id);\n  CREATE INDEX IF NOT EXISTS idx_verification_codes_email ON verification_codes(email);\n  CREATE INDEX IF NOT EXISTS idx_verification_codes_expiry ON verification_codes(expires_at);\n  CREATE INDEX IF NOT EXISTS idx_audit_log_user       ON audit_log(user_id);\n  CREATE INDEX IF NOT EXISTS idx_audit_log_created    ON audit_log(created_at);\n`);\n\nmodule.exports = db;\n",
+        "usedDeprecatedRules": []
+    },
+    {
+        "filePath": "/Users/sultan/Dev/study/code-vulnerability/assignment-3/backend/src/middleware/auth.js",
+        "messages": [],
+        "suppressedMessages": [],
+        "errorCount": 0,
+        "fatalErrorCount": 0,
+        "warningCount": 0,
+        "fixableErrorCount": 0,
+        "fixableWarningCount": 0,
+        "usedDeprecatedRules": []
+    },
+    {
+        "filePath": "/Users/sultan/Dev/study/code-vulnerability/assignment-3/backend/src/middleware/rateLimiter.js",
+        "messages": [],
+        "suppressedMessages": [],
+        "errorCount": 0,
+        "fatalErrorCount": 0,
+        "warningCount": 0,
+        "fixableErrorCount": 0,
+        "fixableWarningCount": 0,
+        "usedDeprecatedRules": []
+    },
+    {
+        "filePath": "/Users/sultan/Dev/study/code-vulnerability/assignment-3/backend/src/middleware/validate.js",
+        "messages": [],
+        "suppressedMessages": [],
+        "errorCount": 0,
+        "fatalErrorCount": 0,
+        "warningCount": 0,
+        "fixableErrorCount": 0,
+        "fixableWarningCount": 0,
+        "usedDeprecatedRules": []
+    },
+    {
+        "filePath": "/Users/sultan/Dev/study/code-vulnerability/assignment-3/backend/src/routes/appointments.js",
+        "messages": [],
+        "suppressedMessages": [],
+        "errorCount": 0,
+        "fatalErrorCount": 0,
+        "warningCount": 0,
+        "fixableErrorCount": 0,
+        "fixableWarningCount": 0,
+        "usedDeprecatedRules": []
+    },
+    {
+        "filePath": "/Users/sultan/Dev/study/code-vulnerability/assignment-3/backend/src/routes/auth.js",
+        "messages": [],
+        "suppressedMessages": [],
+        "errorCount": 0,
+        "fatalErrorCount": 0,
+        "warningCount": 0,
+        "fixableErrorCount": 0,
+        "fixableWarningCount": 0,
+        "usedDeprecatedRules": []
+    },
+    {
+        "filePath": "/Users/sultan/Dev/study/code-vulnerability/assignment-3/backend/src/routes/patients.js",
+        "messages": [],
+        "suppressedMessages": [],
+        "errorCount": 0,
+        "fatalErrorCount": 0,
+        "warningCount": 0,
+        "fixableErrorCount": 0,
+        "fixableWarningCount": 0,
+        "usedDeprecatedRules": []
+    },
+    {
+        "filePath": "/Users/sultan/Dev/study/code-vulnerability/assignment-3/backend/src/routes/reports.js",
+        "messages": [],
+        "suppressedMessages": [],
+        "errorCount": 0,
+        "fatalErrorCount": 0,
+        "warningCount": 0,
+        "fixableErrorCount": 0,
+        "fixableWarningCount": 0,
+        "usedDeprecatedRules": []
+    },
+    {
+        "filePath": "/Users/sultan/Dev/study/code-vulnerability/assignment-3/backend/src/services/audit.js",
+        "messages": [
+            {
+                "ruleId": "security/detect-object-injection",
+                "severity": 1,
+                "message": "Generic Object Injection Sink",
+                "line": 19,
+                "column": 7,
+                "endLine": 19,
+                "endColumn": 16
+            },
+            {
+                "ruleId": "security/detect-object-injection",
+                "severity": 1,
+                "message": "Generic Object Injection Sink",
+                "line": 21,
+                "column": 7,
+                "endLine": 21,
+                "endColumn": 16
+            }
+        ],
+        "suppressedMessages": [],
+        "errorCount": 0,
+        "fatalErrorCount": 0,
+        "warningCount": 2,
+        "fixableErrorCount": 0,
+        "fixableWarningCount": 0,
+        "source": "'use strict';\n\nconst { randomUUID } = require('crypto');\nconst db = require('../config/db');\n\n// these fields must NEVER appear in audit logs\nconst SENSITIVE_KEYS = ['password', 'password_hash', 'token', 'secret', 'key', 'iin', 'phone'];\n\n/**\n * Sanitize an object before writing to audit_log.\n * Replaces sensitive field values with '[REDACTED]'.\n */\nfunction sanitizeForLog(obj) {\n  if (typeof obj !== 'object' || obj === null) return obj;\n  const result = {};\n  for (const [k, v] of Object.entries(obj)) {\n    const lk = k.toLowerCase();\n    if (SENSITIVE_KEYS.some((s) => lk.includes(s))) {\n      result[k] = '[REDACTED]';\n    } else {\n      result[k] = v;\n    }\n  }\n  return result;\n}\n\nconst insertLog = db.prepare(`\n  INSERT INTO audit_log (id, user_id, actor_email, action, entity, entity_id, ip, details)\n  VALUES (?, ?, ?, ?, ?, ?, ?, ?)\n`);\n\n/**\n * Write a critical action to the audit log.\n * @param {object} opts\n * @param {string} [opts.userId]\n * @param {string} [opts.actorEmail]\n * @param {string}  opts.action   - e.g. 'LOGIN_SUCCESS', 'VIEW_PATIENT_CARD'\n * @param {string} [opts.entity]  - e.g. 'patient', 'appointment'\n * @param {string} [opts.entityId]\n * @param {string} [opts.ip]\n * @param {object} [opts.details] - additional context (will be sanitized)\n */\nfunction logAction({ userId, actorEmail, action, entity, entityId, ip, details } = {}) {\n  try {\n    const safeDetails = details ? JSON.stringify(sanitizeForLog(details)) : null;\n    insertLog.run(\n      randomUUID(),\n      userId   || null,\n      actorEmail || null,\n      action,\n      entity   || null,\n      entityId || null,\n      ip       || null,\n      safeDetails,\n    );\n  } catch (err) {\n    // Audit failures must not crash the application\n    console.error('[AUDIT ERROR]', err.message);\n  }\n}\n\nmodule.exports = { logAction };\n",
+        "usedDeprecatedRules": []
+    },
+    {
+        "filePath": "/Users/sultan/Dev/study/code-vulnerability/assignment-3/backend/src/services/mailer.js",
+        "messages": [],
+        "suppressedMessages": [],
+        "errorCount": 0,
+        "fatalErrorCount": 0,
+        "warningCount": 0,
+        "fixableErrorCount": 0,
+        "fixableWarningCount": 0,
+        "usedDeprecatedRules": []
+    }
+]

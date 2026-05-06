@@ -27,20 +27,21 @@ const uuidSchema = Joi.string().uuid({ version: 'uuidv4' });
 
 // ── Route schemas ───────────────────────────────────────────────────────────
 const schemas = {
-  login: Joi.object({
-    username: Joi.string().pattern(/^[A-Za-z0-9_]+$/).min(3).max(50).required()
-      .messages({ 'string.pattern.base': 'username must contain only letters, numbers, or underscore' }),
-    password: Joi.string().min(6).max(100).required(),
+  requestCode: Joi.object({
+    email: Joi.string().email().max(254).required(),
   }),
 
-  register: Joi.object({
-    username: Joi.string().pattern(/^[A-Za-z0-9_]+$/).min(3).max(50).required()
-      .messages({ 'string.pattern.base': 'username must contain only letters, numbers, or underscore' }),
-    password: Joi.string().min(8).max(100).required(),
+  verifyCode: Joi.object({
+    email: Joi.string().email().max(254).required(),
+    code: Joi.string().length(6).pattern(/^\d{6}$/).required()
+      .messages({ 'string.pattern.base': 'code must be exactly 6 digits' }),
+  }),
+
+  completeSignup: Joi.object({
+    registration_token: Joi.string().min(20).required(),
     full_name: Joi.string().min(2).max(200)
       .pattern(/^[\p{L}\s\-']+$/u).required()
       .messages({ 'string.pattern.base': 'full_name must contain only letters, spaces, hyphens' }),
-    role: Joi.string().valid('doctor', 'registrar').default('registrar'),
   }),
 
   createPatient: Joi.object({
@@ -53,7 +54,18 @@ const schemas = {
                   .messages({ 'string.pattern.base': 'IIN must be exactly 12 digits' }),
     phone:      Joi.string().pattern(/^\+?[\d\s\-()]{7,20}$/).optional()
                   .messages({ 'string.pattern.base': 'Invalid phone format' }),
-    address:    Joi.string().max(500).optional(),
+    // UNSAFE (before):
+    // address field accepted any string up to 500 chars without pattern check.
+    // An attacker could inject special characters, control sequences, or
+    // craft strings that cause ReDoS in downstream processing.
+    //
+    // address: Joi.string().max(500).optional(),
+    //
+    // FIXED: limit address length, allow only safe characters (letters, digits,
+    // common punctuation), and strip leading/trailing whitespace.
+    address:    Joi.string().max(500).trim()
+                  .pattern(/^[\p{L}\p{N}\s.,\-/()№#]+$/u).optional()
+                  .messages({ 'string.pattern.base': 'Address contains invalid characters' }),
     blood_type: Joi.string().valid('A+','A-','B+','B-','AB+','AB-','O+','O-').optional(),
   }),
 
@@ -76,6 +88,18 @@ const schemas = {
     dosage:        Joi.string().min(1).max(200).required(),
     duration_days: Joi.number().integer().min(1).max(365).required(),
     instructions:  Joi.string().max(1000).optional(),
+  }),
+
+  updatePreferences: Joi.object({
+    preferences: Joi.object().max(10).required()
+      .messages({ 'object.max': 'Too many preference keys (max 10)' }),
+  }),
+
+  exportFile: Joi.object({
+    filename: Joi.string().max(50)
+      .pattern(/^[a-zA-Z0-9_\-]+\.(csv|json)$/)
+      .required()
+      .messages({ 'string.pattern.base': 'Invalid export filename format' }),
   }),
 };
 
