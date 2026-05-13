@@ -18,6 +18,11 @@ if (!fs.existsSync(EXPORT_DIR)) {
 
 // Allowlist of permitted export file names
 const ALLOWED_EXPORTS = new Set(['patients.csv', 'appointments.csv', 'summary.json']);
+const EXPORT_FILES = {
+  'patients.csv': path.join(EXPORT_DIR, 'patients.csv'),
+  'appointments.csv': path.join(EXPORT_DIR, 'appointments.csv'),
+  'summary.json': path.join(EXPORT_DIR, 'summary.json'),
+};
 
 // ── Helper: generate CSV content ────────────────────────────────────────────
 function generatePatientsCsv() {
@@ -84,12 +89,8 @@ router.get('/:filename', (req, res) => {
     return res.status(400).json({ error: 'Invalid export filename' });
   }
 
-  // 2. Resolve and verify the path stays within EXPORT_DIR
-  const resolvedPath = path.resolve(EXPORT_DIR, requestedName);
-  if (!resolvedPath.startsWith(EXPORT_DIR + path.sep) && resolvedPath !== EXPORT_DIR) {
-    // Even with allowlist, defense-in-depth: block traversal
-    return res.status(403).json({ error: 'Path traversal detected' });
-  }
+  const safePath = EXPORT_FILES[requestedName];
+  if (!safePath) return res.status(400).json({ error: 'Unknown export type' });
 
   // 3. Generate content on the fly (streaming for large datasets)
   let content;
@@ -112,7 +113,7 @@ router.get('/:filename', (req, res) => {
   }
 
   // 4. Write to safe location, then send
-  fs.writeFileSync(resolvedPath, content, 'utf-8');
+  fs.writeFileSync(safePath, content, 'utf-8');
 
   logAction({
     userId:     req.user.id,

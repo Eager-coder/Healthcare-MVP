@@ -6,7 +6,12 @@
   "scripts": {
     "start": "node src/app.js",
     "dev": "node --watch src/app.js",
-    "seed": "node seed.js"
+    "seed": "node seed.js",
+    "scan:audit": "npm audit --omit=dev --json > audit-backend.json || true",
+    "scan:eslint": "npx eslint src --format json -o eslint-backend.json || true",
+    "scan:sast": "semgrep --config auto src --json > sast-backend.json || true",
+    "scan:baseline": "npm run scan:audit && npm run scan:eslint && npm run scan:sast && cp audit-backend.json audit-backend-baseline.json && cp eslint-backend.json eslint-backend-baseline.json && cp sast-backend.json sast-backend-baseline.json",
+    "scan:postfix": "npm run scan:audit && npm run scan:eslint && npm run scan:sast && cp audit-backend.json audit-backend-postfix.json && cp eslint-backend.json eslint-backend-postfix.json && cp sast-backend.json sast-backend-postfix.json"
   },
   "dependencies": {
     "better-sqlite3": "^9.6.0",
@@ -17,7 +22,7 @@
     "helmet": "^7.1.0",
     "joi": "^17.12.3",
     "jsonwebtoken": "^9.0.2",
-    "nodemailer": "^6.10.0"
+    "nodemailer": "^8.0.5"
   },
   "devDependencies": {
     "eslint": "^10.2.0",
